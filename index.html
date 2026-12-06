@@ -36,7 +36,17 @@
       document.getElementById('aviso').textContent = 'Não consegui confirmar a sua conta. Tente de novo.';
       return;
     }
-    window.location.href = URL_PAINEL + '?token=' + encodeURIComponent(resposta.credential);
+    // Envia o token por POST (no corpo, não na URL), para não ficar no endereço nem no histórico.
+    const formulario = document.createElement('form');
+    formulario.method = 'POST';
+    formulario.action = URL_PAINEL;
+    const campo = document.createElement('input');
+    campo.type = 'hidden';
+    campo.name = 'token';
+    campo.value = resposta.credential;
+    formulario.appendChild(campo);
+    document.body.appendChild(formulario);
+    formulario.submit();
   }
 
   function iniciar() {
