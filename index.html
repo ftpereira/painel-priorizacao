@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel de Priorização SUBLOG</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+         font-family: Arial, Helvetica, sans-serif; background: #f4f6f8; color: #222; }
+  .caixa { background: #fff; padding: 32px 28px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.08);
+           max-width: 360px; width: calc(100% - 40px); text-align: center; }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  p { font-size: 14px; color: #555; margin: 0 0 20px; }
+  #aviso { color: #b00020; font-size: 14px; margin-top: 16px; min-height: 18px; }
+</style>
+</head>
+<body>
+<div class="caixa">
+  <h1>Painel de Priorização SUBLOG</h1>
+  <p>Entre com a sua conta Google para acessar o painel.</p>
+  <div id="botao-google"></div>
+  <div id="aviso"></div>
+</div>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+  // Endereço do Apps Script (implantação "Executar como: Eu"). Cole aqui a URL terminada em /exec.
+  const URL_PAINEL = 'COLE_AQUI_A_URL_DO_APPS_SCRIPT';
+  // ID do cliente OAuth (público). Não é a chave secreta.
+  const CLIENT_ID = '496919882918-76mm7ba06cal8v44ov9irq29negacarh.apps.googleusercontent.com';
+
+  // Recebe a credencial do Google e segue para o painel, levando o token na URL.
+  // O Apps Script confere o token no Google e decide o que cada e-mail pode fazer.
+  function aoEntrar(resposta) {
+    if (!resposta || !resposta.credential) {
+      document.getElementById('aviso').textContent = 'Não consegui confirmar a sua conta. Tente de novo.';
+      return;
+    }
+    window.location.href = URL_PAINEL + '?token=' + encodeURIComponent(resposta.credential);
+  }
+
+  function iniciar() {
+    if (!window.google || !google.accounts || !google.accounts.id) {
+      setTimeout(iniciar, 200);
+      return;
+    }
+    google.accounts.id.initialize({ client_id: CLIENT_ID, callback: aoEntrar });
+    google.accounts.id.renderButton(document.getElementById('botao-google'),
+      { theme: 'outline', size: 'large', text: 'signin_with', locale: 'pt-BR' });
+  }
+  iniciar();
+</script>
+</body>
+</html>
